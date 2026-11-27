@@ -1,0 +1,8 @@
+name: astrbot_plugin_nya_life
+display_name: Nya 生活工具同步
+desc: 为 Nya Android 提供日程、任务、想法、日记、打卡和记账的双向同步与 LLM 工具。
+short_desc: Nya 0.1 的生活数据同步和工具调用。
+version: 0.1.0
+author: Nya
+repo: ""
+astrbot_version: ">=4.30,<5"

@@ -1,0 +1,10 @@
+name: astrbot_plugin_nya_delivery
+display_name: Nya 离线消息队列
+desc: 为 Nya Android 客户端保存 OneBot 11 发送失败的消息，并提供带确认机制的领取接口。
+short_desc: Nya 的 SQLite 离线消息队列与 ACK 接口。
+version: 0.1.0
+author: Nya
+repo: ""
+support_platforms:
+  - aiocqhttp
+astrbot_version: ">=4.18,<5"

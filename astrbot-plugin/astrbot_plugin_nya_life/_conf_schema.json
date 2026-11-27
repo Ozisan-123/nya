@@ -1,0 +1,7 @@
+{
+  "retention_days": {
+    "description": "软删除记录保留天数",
+    "type": "int",
+    "default": 30
+  }
+}

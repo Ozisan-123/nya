@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_state">● %1$s</string>
+    <string name="delete_bot">删除此 Bot</string>
+    <string name="chatgpt_auth_waiting">等待浏览器完成 OpenAI 授权…</string>
+    <string name="chatgpt_chat_disconnected">未连接 · 请到设置连接 ChatGPT</string>
+    <string name="chatgpt_settings_disconnected">尚未连接。连接后 Mya 会话和群聊将共同使用这个账户。</string>
+    <string name="chatgpt_settings_connect">连接 ChatGPT</string>
+    <string name="chatgpt_settings_connected">已连接 · %1$s</string>
+    <string name="group_gpt_replying">Mya 正在回复…</string>
+    <string name="group_loading_models">正在加载 Mya 模型…</string>
+    <string name="group_model_load_failed">Mya 模型加载失败</string>
+    <string name="group_member_state">%1$s · %2$s</string>
+    <string name="chatgpt_conversation_cleared">已清空 Mya 对话</string>
+    <string name="default_reminder_minutes" translatable="false">30</string>
+</resources>
