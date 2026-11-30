@@ -40,7 +40,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import okhttp3.OkHttpClient;
+import okhttp3.MediaType;
 import okhttp3.Request;
+import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.WebSocket;
 import okhttp3.WebSocketListener;
@@ -67,6 +69,7 @@ public final class OneBotConnectionService extends Service {
     private static final int LEGACY_SERVICE_NOTIFICATION = 7;
     private static final int SERVICE_NOTIFICATION = 17;
     private static final long HEARTBEAT_INTERVAL = 30_000L;
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AtomicInteger messageIds = new AtomicInteger((int) (System.currentTimeMillis() & 0x3fffffff));
@@ -76,6 +79,11 @@ public final class OneBotConnectionService extends Service {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.MILLISECONDS)
             .pingInterval(25, TimeUnit.SECONDS)
+            .build();
+    private final OkHttpClient presenceClient = new OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
             .build();
 
     private AppPreferences preferences;
@@ -190,7 +198,7 @@ public final class OneBotConnectionService extends Service {
                         .url(profile.serverUrl())
                         .header("X-Self-ID", String.valueOf(profile.selfId()))
                         .header("X-Client-Role", "Universal")
-                        .header("User-Agent", "Nya-OneBot/0.3.5");
+                        .header("User-Agent", "Nya-OneBot/0.1.1");
             } catch (IllegalArgumentException exception) {
                 connecting = false;
                 setState("地址无效");
@@ -223,6 +231,7 @@ public final class OneBotConnectionService extends Service {
                     } catch (JSONException ignored) {
                     }
                     flushPending();
+                    publishPresence(profile);
                     scheduleHeartbeat(currentGeneration);
                 }
 
@@ -317,6 +326,7 @@ public final class OneBotConnectionService extends Service {
                     socket.send(OneBotProtocol.heartbeat(profile.selfId(), HEARTBEAT_INTERVAL).toString());
                 } catch (JSONException ignored) {
                 }
+                publishPresence(profile);
                 scheduleHeartbeat(currentGeneration);
             }, HEARTBEAT_INTERVAL);
         }
@@ -409,7 +419,7 @@ public final class OneBotConnectionService extends Service {
                 case "get_status" -> data = new JSONObject().put("online", true).put("good", true);
                 case "get_version_info" -> data = new JSONObject()
                         .put("app_name", "Nya")
-                        .put("app_version", "1.2.0")
+                        .put("app_version", "0.1.1")
                         .put("protocol_version", "v11");
                 case "get_friend_list" -> data = new JSONArray().put(new JSONObject()
                         .put("user_id", connection.profile.userId())
@@ -527,6 +537,41 @@ public final class OneBotConnectionService extends Service {
         return message == null || message.isBlank() ? "连接失败" : "连接失败：" + message;
     }
 
+    private void publishPresence(BotProfile profile) {
+        if (!profile.offlineSyncEnabled() || profile.offlineSyncUrl().isBlank()
+                || profile.openApiKey().isBlank()) {
+            return;
+        }
+        mediaExecutor.execute(() -> {
+            try {
+                JSONObject payload = new JSONObject()
+                        .put("recipient_id", String.valueOf(profile.userId()))
+                        .put("online", true);
+                Request request = new Request.Builder()
+                        .url(pluginBase(profile) + "/presence")
+                        .header("X-API-Key", profile.openApiKey())
+                        .post(RequestBody.create(payload.toString(), JSON))
+                        .build();
+                try (Response ignored = presenceClient.newCall(request).execute()) {
+                    // Presence is best-effort; offline pulling still works if this request fails.
+                }
+            } catch (Exception ignored) {
+                // Do not disturb the OneBot connection for an optional presence heartbeat.
+            }
+        });
+    }
+
+    private String pluginBase(BotProfile profile) {
+        String base = profile.offlineSyncUrl().replaceAll("/+$", "")
+                .replace("astrbot_plugin_nya_delivery", "astrbot_plugin_nya_life");
+        for (String suffix : new String[]{"/pull", "/ack", "/sync", "/status", "/enqueue", "/presence"}) {
+            if (base.endsWith(suffix)) {
+                return base.substring(0, base.length() - suffix.length());
+            }
+        }
+        return base;
+    }
+
     @Override
     public void onDestroy() {
         connections.values().forEach(BotConnection::stop);
@@ -534,6 +579,7 @@ public final class OneBotConnectionService extends Service {
         handler.removeCallbacksAndMessages(null);
         mediaExecutor.shutdownNow();
         client.dispatcher().executorService().shutdown();
+        presenceClient.dispatcher().executorService().shutdown();
         if (connectivityManager != null && networkCallback != null) {
             try {
                 connectivityManager.unregisterNetworkCallback(networkCallback);

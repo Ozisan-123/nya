@@ -11,8 +11,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Keep this increasing so 0.1 can update existing test installations.
-        versionCode = 20
-        versionName = "0.1.0"
+        versionCode = 21
+        versionName = "0.1.1"
     }
 
     compileOptions {

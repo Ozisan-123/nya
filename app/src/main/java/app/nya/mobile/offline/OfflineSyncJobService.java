@@ -180,7 +180,18 @@ public final class OfflineSyncJobService extends JobService {
     }
 
     private String endpoint(BotProfile profile, String action) {
-        return profile.offlineSyncUrl().replaceAll("/+$", "") + "/" + action;
+        return pluginBase(profile) + "/" + action;
+    }
+
+    private String pluginBase(BotProfile profile) {
+        String base = profile.offlineSyncUrl().replaceAll("/+$", "")
+                .replace("astrbot_plugin_nya_delivery", "astrbot_plugin_nya_life");
+        for (String suffix : new String[]{"/pull", "/ack", "/sync", "/status", "/enqueue"}) {
+            if (base.endsWith(suffix)) {
+                return base.substring(0, base.length() - suffix.length());
+            }
+        }
+        return base;
     }
 
     private void showNotification(BotProfile profile, String text, String deliveryId) {

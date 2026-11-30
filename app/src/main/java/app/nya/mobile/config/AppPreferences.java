@@ -14,7 +14,7 @@ import java.util.UUID;
 public final class AppPreferences {
     private static final String FILE = "nya_settings";
     private static final String DEFAULT_URL = "ws://127.0.0.1:6199/ws";
-    public static final String DEFAULT_OFFLINE_SYNC_URL = "http://127.0.0.1/api/v1/plugins/extensions/astrbot_plugin_nya_delivery";
+    public static final String DEFAULT_OFFLINE_SYNC_URL = "http://127.0.0.1/api/v1/plugins/extensions/astrbot_plugin_nya_life";
 
     private final SharedPreferences preferences;
 
@@ -57,7 +57,7 @@ public final class AppPreferences {
                         item.getLong("userId"),
                         item.optBoolean("enabled", true),
                         item.optBoolean("offlineSyncEnabled", false),
-                        item.optString("offlineSyncUrl", DEFAULT_OFFLINE_SYNC_URL),
+                        normalizePluginUrl(item.optString("offlineSyncUrl", DEFAULT_OFFLINE_SYNC_URL)),
                         item.optString("openApiKey", ""),
                         nullIfBlank(item.optString("avatarPath")),
                         nullIfBlank(item.optString("backgroundPath"))
@@ -142,5 +142,10 @@ public final class AppPreferences {
 
     private static String nullIfBlank(String value) {
         return value == null || value.isBlank() ? null : value;
+    }
+
+    private static String normalizePluginUrl(String value) {
+        return value == null ? DEFAULT_OFFLINE_SYNC_URL
+                : value.replace("astrbot_plugin_nya_delivery", "astrbot_plugin_nya_life");
     }
 }

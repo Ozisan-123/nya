@@ -164,7 +164,7 @@ public final class SettingsActivity extends Activity {
         offlineTitle.setTypeface(Typeface.create("sans-serif-rounded", Typeface.BOLD));
         offlineTitle.setPadding(0, dp(18), 0, 0);
         content.addView(offlineTitle);
-        TextView offlineHelp = label("安装配套 AstrBot 插件后，Android 会按系统调度约每 15 分钟领取一次失败消息。地址是 AstrBot WebUI 地址下的插件接口；密钥需要 OpenAPI 的 plugin 权限。", 13);
+        TextView offlineHelp = label("安装 Nya 综合服务插件后，Android 会用周期任务与闹钟兜底领取主动通知，并同步生活数据。地址是 AstrBot WebUI 下的插件接口；密钥需要 OpenAPI 的 plugin 权限。", 13);
         offlineHelp.setTextColor(Color.rgb(103, 112, 130));
         offlineHelp.setPadding(0, dp(5), 0, 0);
         content.addView(offlineHelp);
@@ -178,7 +178,7 @@ public final class SettingsActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
         offlineSwitchParams.topMargin = dp(10);
         content.addView(offlineSyncEnabled, offlineSwitchParams);
-        offlineSyncUrl = field("离线同步 API 地址", defaults.offlineSyncUrl(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI, content);
+        offlineSyncUrl = field("Nya 综合服务 API 地址", defaults.offlineSyncUrl(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI, content);
         openApiKey = field("AstrBot OpenAPI Key", defaults.openApiKey(), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, content);
 
         Button save = new Button(this);

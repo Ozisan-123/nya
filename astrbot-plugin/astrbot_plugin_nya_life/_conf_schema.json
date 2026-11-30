@@ -1,7 +1,27 @@
 {
   "retention_days": {
-    "description": "软删除记录保留天数",
+    "description": "离线消息和软删除记录保留天数",
     "type": "int",
     "default": 30
+  },
+  "max_queue_items": {
+    "description": "离线主动消息队列最大条数",
+    "type": "int",
+    "default": 1000
+  },
+  "max_image_mb": {
+    "description": "离线图片最大大小（MB）",
+    "type": "int",
+    "default": 6
+  },
+  "default_recipient_id": {
+    "description": "主动通知默认接收者 ID；定时任务无法识别发送者时使用",
+    "type": "string",
+    "default": ""
+  },
+  "presence_timeout_seconds": {
+    "description": "手机心跳超过多少秒后视为离线",
+    "type": "int",
+    "default": 90
   }
 }

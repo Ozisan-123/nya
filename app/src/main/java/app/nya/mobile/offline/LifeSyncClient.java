@@ -62,8 +62,12 @@ public final class LifeSyncClient {
     private String endpoint(BotProfile profile) {
         String base = profile.offlineSyncUrl().replaceAll("/+$", "")
                 .replace("astrbot_plugin_nya_delivery", "astrbot_plugin_nya_life");
-        int slash = base.lastIndexOf('/');
-        if (slash > 0 && (base.endsWith("/pull") || base.endsWith("/ack"))) base = base.substring(0, slash);
+        for (String suffix : new String[]{"/pull", "/ack", "/sync", "/status", "/enqueue"}) {
+            if (base.endsWith(suffix)) {
+                base = base.substring(0, base.length() - suffix.length());
+                break;
+            }
+        }
         return base + "/sync";
     }
 
